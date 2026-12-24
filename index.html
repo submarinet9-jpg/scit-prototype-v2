@@ -376,11 +376,14 @@ function pageWinBid(){
  +'<div class="tipred">温馨提示：申请后请注意查收短信通知，审核通过后在申请按钮的位置会显示下载通知书和下载发票的按钮，若纳税人识别号有误，请到企业信息中进行修改。（项目走此流程后申请按钮才会出现，届时将以短信通知的方式发送到经办人手机号上进行提示，请注意查收短信）</div>'
  +'<table class="sc-tbl"><thead><tr><th style="width:190px">项目编号</th><th>项目名称</th><th style="width:150px">中标时间</th><th style="width:150px">(通知书/发票)领取方式</th><th style="width:80px">项目服务费</th><th style="width:130px">操作</th></tr></thead><tbody>'+rows+'</tbody></table>'
  +'<div class="pager"><span>共 3 条</span><span class="pg">1</span><span>10条/页</span></div>'
- +'<div class="manual"><h4>📄 履约保函申请操作手册</h4>'
+ +'<div class="manual" style="display:flex;align-items:center;justify-content:space-between;gap:24px;padding-right:40px">'
+ +'<div style="flex:1;min-width:0"><h4>📄 履约保函申请操作手册</h4>'
  +'1. 在中标项目列表对应项目行，点击「<b>开立履约保函</b>」按钮；<br>'
  +'2. 选择保函类型（默认勾选<b>履约</b>）及开函机构（浙商银行 / 富民银行 / 云帷担保 / 顺乾担保），点击「立即申请」；<br>'
  +'3. 填写基础信息并核对资料，通过对公转账支付保费并上传支付成功截图，点击「提交」；<br>'
  +'4. 机构审核出函后，在「我的保函」中在线查看、下载履约保函正本（支持T+0出函）。</div>'
+ +'<button class="bond-service-cta" onclick="showWeComQR()" style="padding:11px 26px;font-size:14px">'+wecomIcon(16)+'保函咨询</button>'
+ +'</div>'
  +'</div></div></div>'+scFoot()+'</div>';
 }
 
