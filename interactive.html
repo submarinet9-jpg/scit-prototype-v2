@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四川国际招标有限责任公司-标书领取系统（修改版原型）</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"Microsoft YaHei","PingFang SC",-apple-system,sans-serif;background:#eef2f7;color:#333;font-size:13px;line-height:1.5;min-height:100vh}
+  a{color:#2f83e8;text-decoration:none;cursor:pointer}
+  button{font-family:inherit;cursor:pointer}
+
+  /* 顶部原型切换条 */
+  .proto-bar{position:sticky;top:0;z-index:100;background:#1c2b4a;color:#fff;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;box-shadow:0 2px 10px rgba(10,25,55,.18)}
+  .proto-bar .pb-title{font-size:12.5px;font-weight:700;color:#d6e6ff;display:flex;align-items:center;gap:6px}
+  .proto-bar .pb-badge{background:#ff8a24;color:#fff;font-size:11px;padding:1px 6px;border-radius:3px;font-weight:700}
+  .proto-tabs{display:flex;flex-wrap:wrap;gap:6px}
+  .proto-tabs button{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#e6eefc;padding:4px 12px;border-radius:16px;font-size:12px;transition:all .15s}
+  .proto-tabs button:hover{background:rgba(255,255,255,.18)}
+  .proto-tabs button.on{background:#2f83e8;border-color:#2f83e8;color:#fff;font-weight:700}
+
+  /* 川招通用头部 */
+  .sc-topbar{background:#eda128;color:#fff;text-align:center;font-size:12px;padding:6px 12px}
+  .sc-head{background:#fff;border-bottom:1px solid #e8edf5}
+  .sc-wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+  .sc-head-in{padding:12px 0 8px;display:flex;align-items:center;flex-wrap:wrap;gap:16px}
+  .sc-logo{display:flex;align-items:center;gap:10px;flex:none}
+  .sc-logo .n{font-size:16px;font-weight:800;color:#1c2b4a;letter-spacing:.5px}
+  .sc-logo .e{font-size:10px;color:#8a94a6}
+  .sc-search{flex:1;min-width:220px;max-width:420px}
+  .sc-search input{width:100%;height:34px;border:1px solid #d5dbe6;border-radius:4px;padding:0 12px;font-size:12px;color:#333;background:#fff}
+  .sc-menu{margin-left:auto;display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:#333}
+  .sc-menu a{color:#333}
+  .sc-menu a.active{color:#d5231b;font-weight:700}
+  .sc-ent{padding:4px 0 10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:#444}
+  .tag-ok{color:#2f9c4d;border:1px solid #b7e2c2;background:#f2fbf4;font-size:11px;padding:1px 6px;border-radius:3px;margin-left:6px}
+  .sc-nav{background:#fff;border-bottom:2px solid #2f83e8}
+  .sc-nav-in{display:flex;gap:28px;font-size:14px;font-weight:700;overflow-x:auto;white-space:nowrap}
+  .sc-nav-in a{color:#222;padding:10px 2px}
+  .sc-nav-in a.on{color:#2f83e8;border-bottom:3px solid #2f83e8}
+
+  /* 主内容卡片 */
+  .sc-main{padding:16px 0 36px}
+  .sc-card{background:#fff;border:1px solid #e2e8f0;border-radius:6px;overflow:hidden;box-shadow:0 1px 4px rgba(20,50,100,.04)}
+  .sc-card-hd{background:linear-gradient(90deg,#eaf3ff,#f7fbff);border-bottom:1px solid #e2e8f0;padding:10px 16px;font-size:14px;font-weight:700;color:#1c2b4a;display:flex;align-items:center;gap:8px}
+  .sc-card-hd i{width:4px;height:15px;background:#2f83e8;border-radius:2px;display:inline-block}
+
+  /* 选包页表格 */
+  .info-tbl-wrap{padding:16px;overflow-x:auto}
+  table.info-tbl{width:100%;min-width:760px;border-collapse:collapse;font-size:12.5px}
+  .info-tbl td{border:1px solid #d5dbe6;padding:10px 12px;color:#333}
+  .info-tbl td.k{background:#f2f4f7;text-align:center;color:#4a5a72;font-weight:600;width:130px;white-space:nowrap}
+  .info-tbl td.v{background:#fff;text-align:center}
+  .pill-blue{display:inline-block;background:#ecf5ff;border:1px solid #b3d8ff;color:#2f83e8;padding:2px 10px;border-radius:4px;font-size:12px}
+  .pill-red{display:inline-block;background:#fff2f0;border:1px solid #ffccc7;color:#e8523f;padding:2px 10px;border-radius:4px;font-size:12px;font-weight:700}
+  .yes-tag{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:22px;padding:0 8px;border-radius:4px;background:#ecf5ff;border:1px solid #b3d8ff;color:#2f83e8;font-size:12px;font-weight:700;margin-right:10px}
+  .bond-link{display:inline-flex;align-items:center;gap:4px;color:#2f83e8;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .bond-link:hover{color:#1256bd}
+  .notice-box{margin:0 16px 14px;padding:8px 14px;text-align:center;background:#fff2f0;border:1px solid #ffdfda;border-radius:4px;color:#e8523f;font-size:12px}
+  .apply-row{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 16px 16px;flex-wrap:wrap}
+  .btn-apply{border:none;border-radius:20px;padding:8px 26px;font-size:13.5px;font-weight:700;color:#fff;background:#a0cfff;transition:all .2s}
+  .btn-apply.on{background:linear-gradient(90deg,#4a9bf5,#2f83e8);box-shadow:0 4px 10px rgba(47,131,232,.32)}
+  .btn-apply.on:hover{filter:brightness(1.05)}
+  .pkg-tip{font-size:12px;color:#e8523f}
+
+  /* 通用数据表 */
+  .tbl-wrap{overflow-x:auto}
+  table.sc-tbl{width:100%;min-width:640px;border-collapse:collapse;font-size:12.5px}
+  .sc-tbl th{background:#f3f7fd;color:#4a5a72;font-weight:700;padding:10px 8px;border:1px solid #e2e8f0;text-align:center;white-space:nowrap}
+  .sc-tbl td{padding:12px 8px;border:1px solid #edf1f7;text-align:center;color:#333;vertical-align:middle}
+  .sc-tbl td.l{text-align:left}
+  .sc-tbl tr:hover td{background:#fafcff}
+  .dep-cell{line-height:1.6;font-size:12px}
+  .dep-cell .amt{color:#666}
+  .dep-cell .amt b{color:#e8523f}
+  .sc-ops a{margin:0 4px;white-space:nowrap;font-size:12px}
+  .bond-btn{display:inline-block;padding:3px 11px;border-radius:14px;font-size:12px;font-weight:700;margin-left:4px;white-space:nowrap}
+  .bond-dl{border:1px solid #2f83e8;color:#2f83e8;background:#fff}
+  .bond-get{background:linear-gradient(90deg,#ffa63d,#ff7a1a);color:#fff}
+
+  /* 支付页模拟 */
+  .pay-stage{max-width:740px;margin:24px auto;background:#fff;border-radius:8px;border:1px solid #e2e8f0;box-shadow:0 8px 28px rgba(15,35,70,.08);overflow:hidden}
+  .pay-hd{padding:14px 20px;border-bottom:1px solid #eef2f7;font-size:15px;font-weight:700;color:#1c2b4a;display:flex;justify-content:space-between;align-items:center}
+  .pay-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:18px 22px 6px}
+  @media(max-width:600px){.pay-grid{grid-template-columns:1fr}}
+  .pay-field{display:flex;align-items:center;gap:8px;font-size:12.5px}
+  .pay-field label{width:76px;text-align:right;color:#666;flex:none}
+  .pay-field .val{flex:1;background:#f5f7fa;border:1px solid #e4e9f0;border-radius:4px;padding:6px 10px;color:#333;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pay-qr{text-align:center;padding:16px 0 8px}
+  .pay-qr-box{width:170px;height:170px;margin:0 auto;padding:8px;border:1px solid #e3ebf6;border-radius:8px;background:#fff}
+  .pay-warn{padding:8px 22px 14px;color:#e8523f;font-size:12px;line-height:1.9}
+  .pay-ft{padding:12px 22px 18px;border-top:1px solid #eef2f7;display:flex;justify-content:flex-end;gap:10px}
+  .btn-primary{border:none;border-radius:4px;padding:8px 18px;font-size:13px;font-weight:700;background:linear-gradient(90deg,#4a9bf5,#2f83e8);color:#fff}
+  .btn-ghost{border:1px solid #cfd8e3;border-radius:4px;padding:8px 18px;font-size:13px;background:#f5f7fa;color:#4a5a72}
+
+  /* 已报名成功项目布局 */
+  .sc-body{display:flex;min-height:420px}
+  @media(max-width:760px){.sc-body{flex-direction:column}.sc-side{width:100%!important;border-right:none!important;border-bottom:1px solid #eef1f6;display:flex;overflow-x:auto}}
+  .sc-side{width:172px;flex:none;border-right:1px solid #eef1f6;padding:12px 0;font-size:13px}
+  .sc-side a{display:block;padding:10px 18px;color:#333;position:relative;white-space:nowrap}
+  .sc-side a.on{color:#2f83e8;background:#f0f7ff;font-weight:700}
+  .sc-side a.on:before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;background:#2f83e8}
+  .sc-maincol{flex:1;min-width:0;padding:16px 18px}
+  .sc-tabs{display:flex;gap:20px;border-bottom:1px solid #e6ebf3;font-size:14px;font-weight:700}
+  .sc-tabs a{padding:8px 2px;color:#2f83e8;border-bottom:3px solid #2f83e8}
+  .sc-searchrow{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:14px 0}
+  .sc-searchrow input{width:240px;max-width:100%;height:32px;border:1px solid #d5dbe6;border-radius:4px;padding:0 10px;font-size:12px}
+  .consult-mini{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:#2f83e8;cursor:pointer;padding:4px 12px;border-radius:4px;border:1px solid #cfe2fc;background:#f4f9ff}
+  .consult-mini:hover{background:#e5f0ff;border-color:#2f83e8}
+  .pager{display:flex;align-items:center;gap:8px;justify-content:flex-end;font-size:12px;color:#666;margin-top:12px}
+  .pager .pg{border:1px solid #dbe2ee;padding:2px 9px;border-radius:3px;color:#2f83e8}
+
+  /* 空白处保函服务说明卡片 */
+  .bond-service-card{margin-top:24px;padding:16px 20px;border-radius:8px;background:linear-gradient(90deg,#f0f7ff 0%,#f8fbff 100%);border:1px solid #d4e4fb;display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+  .bond-service-ic{width:44px;height:44px;flex:none;border-radius:10px;background:linear-gradient(135deg,#4a9bf5,#2f83e8);color:#fff;display:flex;align-items:center;justify-content:center}
+  .bond-service-body{flex:1;min-width:220px}
+  .bond-service-title{font-size:14px;font-weight:800;color:#1c2b4a;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .bond-service-title em{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#ff8a24;border-radius:3px;padding:1px 6px}
+  .bond-service-txt{font-size:13px;color:#3c4e66;line-height:1.75}
+  .bond-service-txt b{color:#2f6fd0}
+  .btn-wecom{flex:none;border:none;border-radius:20px;padding:9px 20px;background:linear-gradient(90deg,#07c160,#05a853);color:#fff;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;box-shadow:0 3px 10px rgba(7,193,96,.24)}
+  .btn-wecom:hover{filter:brightness(1.05)}
+
+  /* 弹窗 */
+  .mask{position:fixed;inset:0;background:rgba(15,30,55,.48);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px}
+  .dlg{width:100%;max-width:390px;background:#fff;border-radius:12px;box-shadow:0 16px 48px rgba(10,30,70,.28);overflow:hidden;text-align:center}
+  .dlg-hd{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;padding:16px 20px 12px;background:linear-gradient(135deg,#eef6ff,#f7fbff);border-bottom:1px solid #e6eef8;font-size:15.5px;font-weight:800;color:#1c2b4a}
+  .dlg-x{position:absolute;right:12px;top:10px;border:none;background:none;font-size:22px;color:#9aa8bb;line-height:1}
+  .wc-badge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;background:#07c160;color:#fff}
+  .ok-badge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#2ea85a;color:#fff;font-size:14px}
+  .dlg-bd{padding:18px 24px 12px}
+  .qr-wrap{width:190px;height:190px;margin:0 auto 12px;padding:10px;border:1px solid #e3ebf6;border-radius:10px;background:#fff}
+  .dlg-tip{font-size:13.5px;font-weight:700;color:#1c2b4a;margin-bottom:4px}
+  .dlg-sub{font-size:12px;color:#6c7b91;line-height:1.7}
+  .dlg-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+  .dlg-tags span{font-size:11px;color:#2f6fd0;background:#f0f6ff;border:1px solid #d6e6fc;border-radius:4px;padding:2px 7px}
+  .demo-note{display:inline-block;margin-top:8px;padding:2px 8px;border-radius:10px;background:#f2f5fa;color:#7f8fa6;font-size:11px}
+  .dlg-ft{padding:10px 20px 18px;display:flex;gap:10px;justify-content:center}
+  .sc-foot{background:#fff;border-top:1px solid #e6ebf3;padding:16px 12px;text-align:center;font-size:12px;color:#888;line-height:1.9;margin-top:24px}
+</style>
+</head>
+<body>
+
+<div class="proto-bar">
+  <div class="pb-title"><span class="pb-badge">修改版原型</span>川招标书领取系统 — 点击右侧切换查看 3 项改动</div>
+  <div class="proto-tabs">
+    <button id="tab-pickpkg" onclick="switchView('pickpkg')">1. 选择分包（领标第二页）</button>
+    <button id="tab-pay" onclick="switchView('pay')">2. 扫码支付</button>
+    <button id="tab-pickproj" onclick="switchView('pickproj')">3. 已报名成功项目</button>
+  </div>
+</div>
+
+<div id="app"></div>
+
+<script>
+var currentView = 'pickpkg';
+var selectedPkgs = {1:false, 2:false, 3:false, 4:false};
+
+function wecomSvg(size){
+  return '<svg width="'+(size||14)+'" height="'+(size||14)+'" viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 4C5.36 4 2 6.91 2 10.5c0 1.98 1.03 3.76 2.66 4.96l-.67 2.48 2.75-1.38c.87.28 1.8.44 2.76.44.33 0 .66-.02.98-.06A5.6 5.6 0 0 1 10 14.5C10 10.91 13.36 8 17.5 8c.26 0 .51.01.76.04C17.27 5.67 13.73 4 9.5 4zm7.9 5.5c-3.59 0-6.4 2.27-6.4 5.05 0 2.78 2.81 5.05 6.4 5.05.78 0 1.53-.12 2.23-.34l2.24 1.12-.54-2.01C22.42 17.34 23 16.01 23 14.55c0-2.78-2.01-5.05-5.6-5.05z"/></svg>';
+}
+
+function makeQrSvg(color, centerLabel){
+  var N = 25, cells = '', c = color || '#1c2b4a';
+  function finder(ox, oy){
+    for(var y=0;y<7;y++) for(var x=0;x<7;x++){
+      var b = (x===0||x===6||y===0||y===6) || (x>=2&&x<=4&&y>=2&&y<=4);
+      if(b) cells += '<rect x="'+(ox+x)+'" y="'+(oy+y)+'" width="1" height="1" rx="0.12" fill="'+c+'"/>';
+    }
+  }
+  finder(0,0); finder(N-7,0); finder(0,N-7);
+  var seed = color === '#1687e8' ? 99202612 : 20261224;
+  function rnd(){ seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }
+  for(var y=0;y<N;y++){
+    for(var x=0;x<N;x++){
+      var inF = (x<8&&y<8)||(x>=N-8&&y<8)||(x<8&&y>=N-8);
+      var inC = (x>=9&&x<=15&&y>=9&&y<=15);
+      if(inF||inC) continue;
+      if(rnd() > 0.45) cells += '<rect x="'+x+'" y="'+y+'" width="1" height="1" rx="0.14" fill="'+c+'"/>';
+    }
+  }
+  var badge = centerLabel
+    ? '<rect x="9.3" y="9.3" width="6.4" height="6.4" rx="1.2" fill="#fff" stroke="#e3ebf6" stroke-width="0.3"/><rect x="10.1" y="10.1" width="4.8" height="4.8" rx="0.9" fill="#07c160"/><text x="12.5" y="13.6" text-anchor="middle" fill="#fff" font-size="2.6" font-weight="700">'+centerLabel+'</text>'
+    : '';
+  return '<svg viewBox="-1 -1 27 27" style="width:100%;height:100%;display:block"><rect x="-1" y="-1" width="27" height="27" fill="#fff"/>'+cells+badge+'</svg>';
+}
+
+function scHead(activeMenu){
+  return '<div class="sc-topbar">● 温馨提示：本网站不支持IE浏览器和手机端，只支持谷歌或360极速浏览器！</div>'
+    + '<div class="sc-head"><div class="sc-wrap">'
+    + '<div class="sc-head-in">'
+    + '<div class="sc-logo"><svg width="42" height="28" viewBox="0 0 46 30"><polygon points="0,4 14,0 26,26 10,30" fill="#f08300"/><polygon points="20,4 34,0 46,26 30,30" fill="#1c4f9c"/></svg><div><div class="n">四川国际招标有限责任公司</div><div class="e">Sichuan International Tendering Co.,Ltd.</div></div></div>'
+    + '<div class="sc-search"><input placeholder="请输入需要领取标书的项目名称或者项目编号"></div>'
+    + '<div class="sc-menu"><a>首页</a><a>企业信息</a><a class="'+(activeMenu==='pick'?'active':'')+'" onclick="switchView(\'pickproj\')">我报名的项目</a><a>中标项目(通知书、合同)</a><a>退出</a></div>'
+    + '</div>'
+    + '<div class="sc-ent"><span>我的企业：四川赣融工程管理咨询有限公司<span class="tag-ok">✔ 注册信息审核通过</span></span><span style="color:#888">咨询电话　<span style="color:#e8523f">投诉建议</span>　常见问题　标书领取系统操作手册</span></div>'
+    + '</div></div>'
+    + '<div class="sc-nav"><div class="sc-wrap sc-nav-in"><a class="on">首页</a><a>国际招标</a><a>政府采购</a><a>工程招标</a><a>企业招标</a></div></div>';
+}
+
+function scFoot(){
+  return '<div class="sc-foot"><div>领取标书开放时间为工作日的9:00至17:00</div><div>版权所有：四川国际招标有限责任公司 备案号：蜀ICP备05022178号</div><div>公司地址：四川省成都市高新区天府大道中段800号天府四街66号航兴国际广场2号楼22楼</div></div>';
+}
+
+function viewPickPkg(){
+  var pkgs = [
+    [1, '裂隙灯'],
+    [2, '数码裂隙灯'],
+    [3, '移动DR'],
+    [4, '数字X线摄像设备（DR）']
+  ];
+  var any = Object.keys(selectedPkgs).some(function(k){ return selectedPkgs[k]; });
+  var all = Object.keys(selectedPkgs).every(function(k){ return selectedPkgs[k]; });
+  var rowsHtml = pkgs.map(function(p){
+    var ck = selectedPkgs[p[0]] ? 'checked' : '';
+    return '<tr><td><input type="checkbox" '+ck+' onchange="togglePkg('+p[0]+', this.checked)"></td><td>'+p[0]+'</td><td>'+p[0]+'</td><td class="l">'+p[1]+'</td></tr>';
+  }).join('');
+
+  return scHead('') + '<div class="sc-wrap sc-main">'
+    + '<div class="sc-card">'
+    + '<div class="info-tbl-wrap"><table class="info-tbl">'
+    + '<tr><td colspan="6" class="v" style="font-size:14.5px;font-weight:700"><span class="pill-blue" style="margin-right:8px">项目名称：</span>四川大学华西医院裂隙灯等采购项目</td></tr>'
+    + '<tr><td class="k">采购项目编号</td><td class="v">SCIT-ZG（Z）-2026120009</td><td class="k">分包数</td><td class="v">4</td><td class="k">项目性质</td><td class="v">政府采购</td></tr>'
+    + '<tr><td class="k">代理机构</td><td class="v" style="color:#e8523f;font-weight:700">四川国际招标有限责任公司</td><td class="k">采购方式</td><td class="v">公开招标</td><td class="k">保证金/保函缴纳时间</td><td class="v">2027-01-12 10:30:00</td></tr>'
+    + '<tr><td class="k">标书领取时间</td><td class="v" colspan="3">2026-12-22 09:00:00 ~ 2026-12-29 17:00:00</td><td class="k">项目开标时间</td><td class="v">2027-01-12 10:30:00</td></tr>'
+    + '<tr><td class="k">付费方式</td><td class="v"><span class="pill-blue">按包收费</span></td><td class="k">标书款服务费</td><td class="v"><span class="pill-red">300元</span></td>'
+    + '<td class="k" style="background:#eef5ff;color:#1c2b4a;border-color:#bfd7fa">是否需要<br>保证金/保函</td>'
+    + '<td class="v" style="background:#f8fbff;border-color:#bfd7fa"><span class="yes-tag">是</span><a class="bond-link" onclick="showWeComQR()">'+wecomSvg(14)+'保函咨询</a></td></tr>'
+    + '<tr><td class="k">备注</td><td class="v l" colspan="5">在项目采购文件获取时间内，供应商可以在我公司指定网站上购买本项目采购文件，完成网上报名</td></tr>'
+    + '</table></div>'
+    + '<div class="notice-box">标书领取开放时间为工作日的9:00至17:00；若公司名称变更请重新注册后用新公司名称再进行领取</div>'
+    + '<div class="apply-row"><button class="btn-apply '+(any?'on':'')+'" onclick="submitPkg()">立即申请领取</button>'+(any?'':'<span class="pkg-tip">（请先勾选需要领取的分包）</span>')+'</div>'
+    + '<div class="tbl-wrap" style="padding:0 16px 20px"><table class="sc-tbl">'
+    + '<thead><tr><th style="width:48px"><input type="checkbox" '+(all?'checked':'')+' onchange="toggleAllPkg(this.checked)"></th><th style="width:68px">序号</th><th style="width:76px">分包号</th><th style="text-align:left">项目分包名称</th></tr></thead>'
+    + '<tbody>'+rowsHtml+'</tbody></table></div>'
+    + '</div>'
+    + '</div>' + scFoot();
+}
+
+function viewPay(){
+  return scHead('') + '<div class="sc-wrap sc-main">'
+    + '<div class="pay-stage">'
+    + '<div class="pay-hd"><span>扫码支付</span><a style="font-size:12px;color:#888" onclick="switchView(\'pickpkg\')">← 返回选包</a></div>'
+    + '<div class="pay-grid">'
+    + '<div class="pay-field"><label>商户订单号</label><div class="val">156EA7DDD08B46DE932D3E471A285CC</div></div>'
+    + '<div class="pay-field"><label>订单名称</label><div class="val">四川大学华西医院裂隙灯等采购项目信息服务费</div></div>'
+    + '<div class="pay-field"><label>付款金额</label><div class="val" style="font-weight:700;color:#e8523f">300 元</div></div>'
+    + '<div class="pay-field"><label>商品描述</label><div class="val">SCIT-ZG（Z）-2026120009</div></div>'
+    + '</div>'
+    + '<div class="pay-qr"><div class="pay-qr-box">'+makeQrSvg('#1687e8','')+'</div><div style="font-size:12px;color:#888;margin-top:6px">请使用支付宝 / 微信扫码完成标书款支付</div></div>'
+    + '<div class="pay-warn">支付过程中请不要手动刷新或关闭支付跳转页面，以免购买信息更新不及时！<br>支付完成后该页面会自动跳转，请不要提前关闭页面！</div>'
+    + '<div class="pay-ft">'
+    + '<button class="btn-primary" onclick="showPayDone()">完成标书支付</button>'
+    + '<button class="btn-ghost" onclick="switchView(\'pickpkg\')">取消支付</button>'
+    + '</div>'
+    + '</div>'
+    + '</div>' + scFoot();
+}
+
+function viewPickProj(){
+  var rows = [
+    ['SCIT-ZG（Z）-2026120009', '四川大学华西医院裂隙灯等采购项目', '已完成', '300元', '2026-12-23', true],
+    ['SCIT-ZG（Z）-2026120008', '四川大学华西医院多道生理记录仪等采购项目', '已完成', '300元', '2026-12-23', false],
+    ['SCIT-ZG（Z）-2026120012', '四川大学华西医院采购能力建设项目2026年四批采购项目', '已完成', '300元', '2026-12-22', false]
+  ].map(function(r){
+    var dep = '<div class="dep-cell"><div>保证金或银行保函</div><div class="amt">保证金金额：<b>**元</b></div></div>';
+    var bond = r[5] ? '<a class="bond-btn bond-dl">下载保函</a>' : '<a class="bond-btn bond-get">领取保函</a>';
+    return '<tr><td>'+r[0]+'</td><td class="l">'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+dep+'</td><td class="sc-ops"><a>领取采购文件</a><a>领取发票</a>'+bond+'</td></tr>';
+  }).join('');
+
+  var shield = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>';
+
+  return scHead('pick') + '<div class="sc-wrap sc-main">'
+    + '<div class="sc-card"><div class="sc-card-hd"><i></i>我的项目信息</div>'
+    + '<div class="sc-body">'
+    + '<div class="sc-side"><a>待付款项目</a><a class="on">已报名成功项目</a><a>超时付款项目</a><a>待审核费用项目</a></div>'
+    + '<div class="sc-maincol">'
+    + '<div class="sc-tabs"><a>已报名成功项目</a></div>'
+    + '<div class="sc-searchrow"><input placeholder="请输入项目名称或编号"><button class="btn-primary" style="padding:6px 14px;font-size:12px">搜索</button><a class="consult-mini" onclick="showWeComQR()">'+wecomSvg(13)+'保函咨询服务</a></div>'
+    + '<div class="tbl-wrap"><table class="sc-tbl">'
+    + '<thead><tr><th>项目编号</th><th style="min-width:190px">项目名称</th><th>项目状态</th><th>标书服务费金额</th><th>领取时间</th><th style="min-width:136px">保证金要求</th><th style="min-width:210px">操作</th></tr></thead>'
+    + '<tbody>'+rows+'</tbody></table></div>'
+    + '<div class="pager"><span>共 3 条</span><span class="pg">1</span><span>10条/页</span></div>'
+    + '<div class="bond-service-card">'
+    + '<div class="bond-service-ic">'+shield+'</div>'
+    + '<div class="bond-service-body">'
+    + '<div class="bond-service-title">川招平台保函服务<em>推荐</em></div>'
+    + '<div class="bond-service-txt">川招平台提供保函服务，<b>在线申请</b>、<b>最低300元</b>，支持<b>电子/纸质保函</b>，满足招文要求，<b>可验真</b>，<b>可开具发票</b>。</div>'
+    + '</div>'
+    + '<button class="btn-wecom" onclick="showWeComQR()">'+wecomSvg(15)+'保函咨询</button>'
+    + '</div>'
+    + '</div></div></div>'
+    + '</div>' + scFoot();
+}
+
+function togglePkg(id, checked){ selectedPkgs[id] = checked; render(); }
+function toggleAllPkg(checked){ [1,2,3,4].forEach(function(i){ selectedPkgs[i] = checked; }); render(); }
+function submitPkg(){
+  var any = Object.keys(selectedPkgs).some(function(k){ return selectedPkgs[k]; });
+  if(!any){ alert('请先勾选需要领取的分包'); return; }
+  switchView('pay');
+}
+
+function showWeComQR(){
+  closeModal();
+  var m = document.createElement('div');
+  m.id = 'modalMask'; m.className = 'mask';
+  m.innerHTML = '<div class="dlg" onclick="event.stopPropagation()">'
+    + '<div class="dlg-hd"><span class="wc-badge">'+wecomSvg(14)+'</span>保函咨询服务<button class="dlg-x" onclick="closeModal()">×</button></div>'
+    + '<div class="dlg-bd">'
+    + '<div class="qr-wrap">'+makeQrSvg('#1c2b4a','企')+'</div>'
+    + '<div class="dlg-tip">请使用微信 / 企业微信扫码咨询</div>'
+    + '<div class="dlg-sub">添加川招平台专属保函顾问<br>获取一对一保函办理指导与报价</div>'
+    + '<div class="dlg-tags"><span>在线申请</span><span>最低300元</span><span>电子/纸质保函</span><span>可验真</span><span>可开票</span></div>'
+    + '<span class="demo-note">演示用占位二维码（可替换为正式企业微信活码）</span>'
+    + '</div>'
+    + '<div class="dlg-ft"><button class="btn-primary" style="width:100%" onclick="closeModal()">我知道了</button></div>'
+    + '</div>';
+  m.onclick = closeModal;
+  document.body.appendChild(m);
+}
+
+function showPayDone(){
+  closeModal();
+  var m = document.createElement('div');
+  m.id = 'modalMask'; m.className = 'mask';
+  m.innerHTML = '<div class="dlg" onclick="event.stopPropagation()">'
+    + '<div class="dlg-hd"><span class="ok-badge">✓</span>支付已完成<button class="dlg-x" onclick="closeModal()">×</button></div>'
+    + '<div class="dlg-bd" style="text-align:left"><div class="dlg-sub" style="font-size:13px;color:#3c4a5e">标书信息服务费支付已完成。已按您的要求<b>取消跳转到原电子保函办理页面</b>，您可以直接前往「已报名成功项目」查看项目与保证金要求。</div></div>'
+    + '<div class="dlg-ft"><button class="btn-ghost" onclick="closeModal()">留在本页</button><button class="btn-primary" onclick="closeModal();switchView(\'pickproj\')">查看已报名成功项目</button></div>'
+    + '</div>';
+  m.onclick = closeModal;
+  document.body.appendChild(m);
+}
+
+function closeModal(){
+  var m = document.getElementById('modalMask');
+  if(m) m.parentNode.removeChild(m);
+}
+
+function switchView(v){
+  currentView = v;
+  closeModal();
+  render();
+  window.scrollTo(0, 0);
+}
+
+function render(){
+  ['pickpkg','pay','pickproj'].forEach(function(k){
+    var b = document.getElementById('tab-'+k);
+    if(b) b.classList.toggle('on', k === currentView);
+  });
+  var html = currentView === 'pickpkg' ? viewPickPkg()
+    : currentView === 'pay' ? viewPay()
+    : viewPickProj();
+  document.getElementById('app').innerHTML = html;
+}
+
+render();
+</script>
+</body>
+</html>
